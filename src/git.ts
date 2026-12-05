@@ -14,7 +14,9 @@ function gitRunner(pi: ExtensionAPI, cwd: string, signal: AbortSignal) {
         });
         signal.throwIfAborted();
         if (result.truncated) throw new Error("Git output exceeded the execution buffer.");
-        if (result.killed || (result.code !== 0 && !(allowDifference && result.code === 1 && !result.stderr))) {
+        // git diff --no-index returns 1 for differences even when Git emits
+        // a harmless warning on stderr (for example, about line endings).
+        if (result.killed || (result.code !== 0 && !(allowDifference && result.code === 1))) {
             throw new Error(result.killed ? "Git timed out." : safeText(result.stderr.trim() || "Git failed."));
         }
         return result.stdout;
